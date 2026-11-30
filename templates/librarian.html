@@ -2,68 +2,77 @@
 
 {% block title %}Панель библиотекаря{% endblock %}
 
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/librarian.css') }}">
+{% endblock %}
+
 {% block content %}
     <h1>Панель библиотекаря</h1>
+    <div class="librarian-grid">
+        <div class="librarian-card">
+        <h2>Выдать книгу</h2>
+            <form method="POST" action="{{ url_for('issue_book_route') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-    <h2>Выдать книгу</h2>
+                <label for="book_id">ID книги:</label>
+                <input type="number" id="book_id" name="book_id" min="1" required>
 
-    <form method="POST" action="{{ url_for('issue_book_route') }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label for="reader_id">ID читателя</label>
+                <input type="number" id="reader_id" name="reader_id" min="1" required>
 
-        <label for="book_id">ID книги:</label>
-        <input type="number" id="book_id" name="book_id" min="1" required>
+                <label for="due_at">Вернуть до:</label>
+                <input type="datetime-local" id="due_at" name="due_at" required>
 
-        <label for="reader_id">ID читателя</label>
-        <input type="number" id="reader_id" name="reader_id" min="1" required>
+                <button type="submit">Выдать книгу</button>
 
-        <label for="due_at">Вернуть до:</label>
-        <input type="datetime-local" id="due_at" name="due_at" required>
+            </form>
+        </div>
 
-        <button type="submit">Выдать книгу</button>
+        <div class="librarian-card">
+        <h2>Вернуть книгу</h2>
+            <form method="POST" action="{{ url_for('return_book_route') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label for="loan_id">ID выдачи:</label>
+                <input type="number" id="loan_id" name="loan_id" min="1" required>
+                <button type="submit">Вернуть книгу</button>
+            </form>
+        </div>
 
-    </form>
+        <div class="librarian-card">
+        <h2>Добавить книгу в каталог</h2>
+            <form method="POST" action="{{ url_for('add_book_route') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-    <h2>Вернуть книгу</h2>
+                <label for="isbn">ISBN:</label>
+                <input type="text" id="isbn" name="isbn" required>
 
-    <form method="POST" action="{{ url_for('return_book_route') }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <label for="loan_id">ID выдачи:</label>
-        <input type="number" id="loan_id" name="loan_id" min="1" required>
-        <button type="submit">Вернуть книгу</button>
-    </form>
+                <label for="name">Название:</label>
+                <input type="text" id="name" name="name" required>
 
-    <h2>Добавить книгу в каталог</h2>
+                <label for="author">Автор:</label>
+                <input type="text" id="author" name="author">
 
-    <form method="POST" action="{{ url_for('add_book_route') }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label for="description">Описание:</label>
+                <input type="text" id="description" name="description">
 
-        <label for="isbn">ISBN:</label>
-        <input type="text" id="isbn" name="isbn" required>
+                <label for="year">Год написания:</label>
+                <input type="number" id="year" name="year">
 
-        <label for="name">Название:</label>
-        <input type="text" id="name" name="name" required>
+                <label for="publication_year">Год публикации:</label>
+                <input type="number" id="publication_year" name="publication_year">
 
-        <label for="author">Автор:</label>
-        <input type="text" id="author" name="author">
+                <button type="submit">Добавить книгу</button>
+            </form>
+        </div>
 
-        <label for="description">Описание:</label>
-        <input type="text" id="description" name="description">
-
-        <label for="year">Год написания:</label>
-        <input type="number" id="year" name="year">
-
-        <label for="publication_year">Год публикации:</label>
-        <input type="number" id="publication_year" name="publication_year">
-
-        <button type="submit">Добавить книгу</button>
-    </form>
-
-    <h2>Добавить экземпляр книги</h2>
-
-    <form method="POST" action="{{ url_for('add_physical_copy_route') }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <label for="book_id_for_copy">ID книги:</label>
-        <input type="number" id="book_id_for_copy" name="book_id_for_copy" min="1" required>
-        <button type="submit">Добавить экземпляр</button>
-    </form>
+        <div class="librarian-card">
+        <h2>Добавить экземпляр книги</h2>
+            <form method="POST" action="{{ url_for('add_physical_copy_route') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label for="book_id_for_copy">ID книги:</label>
+                <input type="number" id="book_id_for_copy" name="book_id_for_copy" min="1" required>
+                <button type="submit">Добавить экземпляр</button>
+            </form>
+        </div>
+    </div>
 {% endblock %}

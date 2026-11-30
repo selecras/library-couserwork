@@ -35,7 +35,7 @@ def issue_book(
     due_at = str(due_at)
 
     try:
-        with sq.connect(path, timeout=10, autocommit=True) as conn:
+        with closing(sq.connect(path, timeout=10, autocommit=True)) as conn:
             connection_created = True
             conn.row_factory = sq.Row
             conn.execute("PRAGMA foreign_keys = ON;")
@@ -90,9 +90,6 @@ def issue_book(
                 conn.execute("ROLLBACK")
         print(f"[ERROR] {e}")
         return None
-    finally:
-        if connection_created:
-            conn.close()
 
 
 def return_book(loan_id: int, returned_to: int, path: str = PATH) -> bool:

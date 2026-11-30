@@ -1,7 +1,29 @@
 import sqlite3 as sq
+from contextlib import closing
+from enum import Enum, auto
+
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError, InvalidHashError, VerificationError
 from sql_funcs import select_records, PATH, insert_any_sql
+
+
+class RegisterError(Enum):
+    INVALID_USERNAME = auto()
+    INVALID_PASSWORD = auto()
+    USERNAME_TAKEN = auto()
+    DATABASE_ERROR = auto()
+    PASSWORD_HASH_ERROR = auto()
+    PASSWORDS_NOT_MATCH = auto()
+
+
+class LoginError(Enum):
+    WRONG_LOGIN_OR_PASSWORD = auto()
+
+class DeletionError(Enum):
+    ACTIVE_LOANS = auto()
+    DATABASE_ERROR = auto()
+    UNKNOWN_ERROR = auto()
+
 
 ph = PasswordHasher(time_cost=2, memory_cost=19456, parallelism=1)
 
@@ -78,47 +100,67 @@ def validate_username(username: str) -> bool:
 
 
 def register(
-    username: str, password: str, role: str = "reader", path: str = PATH
-) -> int | None:
+    username: str, password: str, password_repeat: str, path: str = PATH
+) -> tuple[int | None, RegisterError | None]:
+    if password != password_repeat:
+        return None, RegisterError.PASSWORDS_NOT_MATCH
+
     username = username.strip().lower()
-    if not (validate_password(password)) or not (validate_username(username)):
-        return False
+
+    if not validate_username(username):
+        return None, RegisterError.INVALID_USERNAME
+    if not validate_password(password):
+        return None, RegisterError.INVALID_PASSWORD
+
+    password_hash = hash_password(password)
+    if not password_hash:
+        return None, RegisterError.PASSWORD_HASH_ERROR
+
     try:
-        password = hash_password(password)
-        if not password:
-            print("[ERROR] Unable to hash password")
-            return False
-        return insert_any_sql(
-            ("username", "password_hash", "role"),
-            (username, password, role),
-            "users",
-            path,
-        )
-    except Exception as e:
-        print(f"[ERROR] {e}")
-        return False
+        with sq.connect(path, autocommit=True, timeout=10) as conn:
+            conn.execute("PRAGMA foreign_keys = ON;")
+
+            try:
+                user_id = conn.execute("""
+                INSERT INTO users
+                (username, password_hash, role) VALUES (?, ?, ?)""", (username, password_hash, "reader")).lastrowid
+            except sq.IntegrityError:
+                conn.execute("ROLLBACK")
+                return None, RegisterError.USERNAME_TAKEN
+
+            conn.execute("COMMIT")
+    except sq.Error:
+        if conn.in_transaction:
+            conn.execute("ROLLBACK")
+        return None, RegisterError.DATABASE_ERROR
+    finally:
+        if conn.in_transaction:
+            conn.close()
+
+    return user_id, None
 
 
-def login(username: str, password: str, path: str = PATH) -> int | None:
+def login(username: str, password: str, path: str = PATH) -> tuple[int | None, LoginError | None]:
+
     username = username.strip().lower()
     user = select_records(
         param_names=("username",), params=(username,), table="users", path=path
     )
 
     if not user or user["deleted_at"] is not None:
-        return None
+        return None, LoginError.WRONG_LOGIN_OR_PASSWORD
 
     if not verify_password(user["password_hash"], password):
-        return None
+        return None, LoginError.WRONG_LOGIN_OR_PASSWORD
 
-    return user["user_id"]
+    return user["user_id"], None
 
 
-def delete_user(user_id: int, path: str = PATH) -> bool:
+def delete_user(user_id: int, path: str = PATH) -> tuple[bool, DeletionError | None]:
     connection_created = False
 
     try:
-        with sq.connect(path, timeout=10, autocommit=True) as conn:
+        with closing(sq.connect(path, timeout=10, autocommit=True)) as conn:
             connection_created = True
             conn.execute("PRAGMA foreign_keys = ON;")
             conn.execute("BEGIN IMMEDIATE")
@@ -133,7 +175,7 @@ def delete_user(user_id: int, path: str = PATH) -> bool:
 
             if loaned_books:
                 conn.execute("ROLLBACK")
-                return False
+                return False, DeletionError.ACTIVE_LOANS
 
             is_updated = conn.execute(
                 """
@@ -146,19 +188,16 @@ def delete_user(user_id: int, path: str = PATH) -> bool:
 
             if is_updated != 1:
                 conn.execute("ROLLBACK")
-                return False
+                return False, DeletionError.UNKNOWN_ERROR
 
             conn.execute("COMMIT")
-        return True
-    except Exception as e:
+        return True, None
+    except sq.Error as e:
         if connection_created:
             if conn.in_transaction:
                 conn.execute("ROLLBACK")
         print(f"[ERROR] {e}")
-        return False
-    finally:
-        if connection_created:
-            conn.close()
+        return False, DeletionError.DATABASE_ERROR
 
 
 def get_current_user(session) -> dict | None:

@@ -2,6 +2,10 @@
 
 {% block title %}Каталог книг{% endblock %}
 
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/catalog.css') }}">
+{% endblock %}
+
 {% block content %}
     <h1>Каталог книг</h1>
     <p>Добро пожаловать в каталог!</p>

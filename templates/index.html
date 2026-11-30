@@ -2,6 +2,10 @@
 
 {% block title %}Библиотечная система{% endblock %}
 
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/catalog.css') }}">
+{% endblock %}
+
 {% block content %}
     <h1>{{ library_name }}</h1>
     {% if user is not none %}

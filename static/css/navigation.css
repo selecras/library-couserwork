@@ -1,0 +1,66 @@
+nav {
+    display: flex;
+    align-items: center;
+    padding: 16px 32px;
+    background-color: white;
+}
+
+nav a {
+    text-decoration: none;
+    color: #333;
+    font-weight: 500;
+    transition: color 0.2s;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.nav-links a:hover {
+    color: #3867d6;
+}
+
+.nav-auth {
+    margin-left: auto;
+}
+
+.nav-auth a {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 8px;
+    background-color: #3867d6;
+    color: white;
+    font-size: 14px;
+    transition: background-color 0.2s;
+}
+
+.nav-auth a:hover {
+    background-color: #254fb0;
+}
+
+nav button {
+    padding: 6px 14px;
+    border-radius: 8px;
+    border: none;
+    background-color: #3867d6;
+    color: white;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+nav button:hover {
+    background-color: #254fb0;
+}
+
+.btn {
+    padding: 6px 14px;
+    border-radius: 8px;
+    background-color: #3867d6;
+    color: white;
+    font-family: inherit;
+    cursor: pointer;
+}

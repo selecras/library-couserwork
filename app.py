@@ -4,8 +4,9 @@ from datetime import datetime, timezone
 import os
 from flask_wtf.csrf import CSRFProtect
 from dotenv import load_dotenv
+
 from book_funcs import get_books, insert_book, insert_phys_book, get_catalog_books
-from user_funcs import login as authenticate_user, get_current_user
+from user_funcs import login as authenticate_user, get_current_user, register, RegisterError, LoginError, DeletionError
 from loan_funcs import get_user_loans, validate_date, issue_book, return_book
 
 load_dotenv()
@@ -59,12 +60,16 @@ def login():
         username = request.form.get("username", "").strip()
         password = request.form.get("password", "")
         if username and password:
-            user_id = authenticate_user(username, password)
+            user_id, error = authenticate_user(username, password)
             if user_id is not None:
                 session.clear()
                 session["user_id"] = user_id
                 return redirect(url_for("profile"))
-        return "Неверное имя пользователя или пароль"
+            elif error == LoginError.WRONG_LOGIN_OR_PASSWORD:
+                flash("Неверное имя пользователя или пароль", "error")
+            else:
+                flash("Неизвестная ошибка", "error")
+            return redirect(url_for("login"))
 
     return render_template("login.html")
 
@@ -187,5 +192,39 @@ def add_physical_copy_route():
 
     flash("Ошибка добавления экземпляра", category="error")
     return redirect(url_for("librarian_panel"))
+
+
+@app.route("/registration", methods=["GET", "POST"])
+def registration():
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+        password_repeat = request.form.get("password_repeat", "")
+        user_id, error = register(username, password, password_repeat)
+        if user_id is not None:
+            flash("Пользователь успешно создан", 'success')
+            return redirect(url_for("login"))
+        elif error is RegisterError.PASSWORDS_NOT_MATCH:
+            error_message = "Введённые пароли не совпадают"
+            code = 422
+        elif error is RegisterError.INVALID_USERNAME:
+            error_message = "Некорректное имя пользователя"
+            code = 422
+        elif error is RegisterError.INVALID_PASSWORD:
+            error_message = "Некорректный пароль"
+            code = 422
+        elif error is RegisterError.USERNAME_TAKEN:
+            error_message = "Имя пользователя уже занято"
+            code = 409
+        else:
+            error_message = "Внутренняя ошибка. Пожалуйста, попробуйте позже"
+            code = 500
+        flash(error_message, "error")
+        return render_template(
+            "register.html",
+            username=username
+        ), code
+
+    return render_template("register.html")
 
 

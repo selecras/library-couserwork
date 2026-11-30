@@ -1,0 +1,48 @@
+.flash {
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    text-align: center;
+
+    padding: 14px 18px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    font-weight: 500;
+
+    position: fixed;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+
+    animation: fadeOut 1s ease 5s forwards;
+}
+
+
+.flash-success {
+    background-color: #e8f8ec;
+    color: #16803c;
+    border: 2px solid #a7dfb5;
+}
+
+.flash-success::before {
+    content: "✔";
+    margin-right: 8px;
+}
+
+.flash-error {
+    background-color: #fff0f0;
+    color: #c0392b;
+    border: 2px solid #f1b0b0
+}
+
+.flash-error::before {
+    content: "❌";
+    margin-right: 8px;
+}
+
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}

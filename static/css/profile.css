@@ -1,0 +1,72 @@
+.profile-info,
+.active-loans,
+.returned-loans {
+    background-color: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+.profile-info h1,
+.active-loans h2,
+.returned-loans h2,
+.loan-card h3,
+.returned-card h3 {
+    margin-top: 0;
+}
+
+
+.loan-list,
+.returned-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.loan-card,
+.returned-card {
+    padding: 16px;
+    border-left: 8px solid #75AD7C;
+    border-radius: 12px;
+    transition: box-shadow 0.2s;
+}
+
+.loan-card {
+    background-color: #F7FFF8;
+}
+
+.loan-card.overdue {
+    background-color: #FFF7F7;
+    border-left: 8px solid #ff9191;
+}
+
+.loan-card:hover,
+.returned-card:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.loan-card .active-loan,
+.loan-card .overdue-loan {
+    margin-bottom: 0;
+    margin-top: auto;
+    padding-top: 10px;
+    font-weight: 600;
+}
+
+.loan-card .active-loan {
+    color: #16803c;
+    font-weight: 600;
+}
+
+.loan-card .overdue-loan {
+    color: #c0392b;
+    font-weight: 600;
+}
+
+.returned-card {
+    background-color: #F7F7F7;
+    border-left: 8px solid #BCBCBC;
+}

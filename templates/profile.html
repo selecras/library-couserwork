@@ -2,47 +2,67 @@
 
 {% block title %}Личный кабинет{% endblock %}
 
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+{% endblock %}
+
 {% block content %}
-    <h1>Личный кабинет</h1>
-    <p>ID: {{ user.user_id }}</p>
-    <p>Логин: {{ user.username }}</p>
-    <p>Роль: {{ user.role }}</p>
-    <p>Дата регистрации: {{ user.created_at }}</p>
-    {% if g.user.role == "reader" %}
-        <h2>Активные выдачи</h2>
-        {% if loaned_books.loaned %}
-            <ul>
-                {% for book in loaned_books.loaned %}
-                    <li>
-                        <strong>"{{ book.name }}"</strong>
-                        <p>Автор: {{ book.author }}</p>
-                        <p>Взята {{ book.loaned_at }}</p>
-                        <p>Вернуть до {{ book.due_at }}</p>
-                        {% if book.is_overdue %}
-                            <p>Просрочена</p>
-                        {% endif %}
-                        <p>ID выдачи: {{ book.loan_id }}</p>
-                    </li>
-                {% endfor %}
-            </ul>
+    <section class="profile-info">
+        <h1>Личный кабинет</h1>
+        <p>ID: {{ user.user_id }}</p>
+        <p>Логин: {{ user.username }}</p>
+        {% if user.role == "reader" %}
+            <p>Читатель</p>
         {% else %}
-            <p>Нет активных выдач</p>
+            <p>Библиотекарь</p>
         {% endif %}
-        <h2>Закрытые выдачи</h2>
-        {% if loaned_books.returned %}
-            <ul>
-                {% for book in loaned_books.returned %}
-                    <li>
-                        <strong>"{{ book.name }}"</strong>
-                        <p>Автор: {{ book.author }}</p>
-                        <p>Взята {{ book.loaned_at }}</p>
-                        <p>Возвращена {{ book.returned_at }}</p>
-                        <p>ID выдачи: {{ book.loan_id }}</p>
-                    </li>
-                {% endfor %}
-            </ul>
-        {% else %}
-            <p>Нет закрытых выдач</p>
-        {% endif %}
+        <p>Дата регистрации: {{ user.created_at }}</p>
+    </section>
+    {% if user.role == "reader" %}
+        <section class="active-loans">
+            <h2>Активные выдачи</h2>
+            {% if loaned_books.loaned %}
+                <ul class="loan-list">
+                    {% for book in loaned_books.loaned %}
+                        <li class="loan-card {% if book.is_overdue %}overdue{% endif %}">
+                            <h3>"{{ book.name }}"</h3>
+                            <p>Автор: {{ book.author }}</p>
+                            <p>Взята {{ book.loaned_at }}</p>
+                            <p>Вернуть до {{ book.due_at }}</p>
+                            <p>ID выдачи: {{ book.loan_id }}</p>
+                            {% if book.is_overdue %}
+                                <p class="overdue-loan">
+                                    Просрочена
+                                </p>
+                            {% else %}
+                                <p class="active-loan">
+                                    Активна
+                                </p>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>Нет активных выдач</p>
+            {% endif %}
+        </section>
+        <section class="returned-loans">
+            <h2>Закрытые выдачи</h2>
+            {% if loaned_books.returned %}
+                <ul class="returned-list">
+                    {% for book in loaned_books.returned %}
+                        <li class="returned-card">
+                            <h3>"{{ book.name }}"</h3>
+                            <p>Автор: {{ book.author }}</p>
+                            <p>Взята {{ book.loaned_at }}</p>
+                            <p>Возвращена {{ book.returned_at }}</p>
+                            <p>ID выдачи: {{ book.loan_id }}</p>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>Нет закрытых выдач</p>
+            {% endif %}
+        </section>
     {% endif %}
 {% endblock %}
