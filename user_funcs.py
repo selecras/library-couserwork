@@ -117,7 +117,7 @@ def register(
         return None, RegisterError.PASSWORD_HASH_ERROR
 
     try:
-        with sq.connect(path, autocommit=True, timeout=10) as conn:
+        with closing(sq.connect(path, autocommit=True, timeout=10)) as conn:
             conn.execute("PRAGMA foreign_keys = ON;")
             conn.execute("BEGIN IMMEDIATE")
 
@@ -126,17 +126,20 @@ def register(
                 INSERT INTO users
                 (username, password_hash, role) VALUES (?, ?, ?)""", (username, password_hash, "reader")).lastrowid
             except sq.IntegrityError:
-                conn.execute("ROLLBACK")
-                return None, RegisterError.USERNAME_TAKEN
+                if conn.in_transaction:
+                    conn.execute("ROLLBACK")
+                    return None, RegisterError.USERNAME_TAKEN
+                raise
+            except sq.Error:
+                if conn.in_transaction:
+                    conn.execute("ROLLBACK")
+                raise
 
             conn.execute("COMMIT")
     except sq.Error:
         if conn.in_transaction:
             conn.execute("ROLLBACK")
         return None, RegisterError.DATABASE_ERROR
-    finally:
-        if conn.in_transaction:
-            conn.close()
 
     return user_id, None
 

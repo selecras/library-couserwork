@@ -26,6 +26,7 @@ function validateForm() {
     const validDigit = /[0-9]/.test(password);
     const validSpecial = /[_.\-!@#$%^&*()+=\[\];:,<>]/.test(password);
     const validAllowed = regex.test(password);
+    const validUsername = /^[a-z0-9][a-z0-9_.-]{2,15}$/.test(username);
 
     lengthRequirement.classList.toggle("valid", validLength);
     upperRequirement.classList.toggle("valid", validUpper);
@@ -34,6 +35,7 @@ function validateForm() {
     specialRequirement.classList.toggle("valid", validSpecial);
     allowedRequirement.classList.toggle("valid", validAllowed);
 
+
     const isValid = (
         validLength &&
         validUpper &&
@@ -41,8 +43,8 @@ function validateForm() {
         validDigit &&
         validSpecial &&
         validAllowed &&
-        username.length >= 3 && username.length <= 16 &&
-        password === passwordRepeat
+        password === passwordRepeat &&
+        validUsername
     );
 
     registerButton.disabled = !isValid;
@@ -83,6 +85,7 @@ registrationForm.addEventListener("submit", async function (event) {
 
 
     try {
+        registerButton.disabled = true;
         const response = await fetch(registrationForm.action, {
             method: "POST",
             body: formData
@@ -95,6 +98,8 @@ registrationForm.addEventListener("submit", async function (event) {
         }
     } catch (error) {
         registrationError.textContent = "Не удалось связаться с сервером. Попробуйте позже.";
+    } finally {
+        validateForm();
     }
 });
 

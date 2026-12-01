@@ -1,6 +1,5 @@
-pip~=26.3
-PySocks~=1.7.1
-protobuf~=7.36.2
-pytest~=9.2.0
-dotenv~=0.9.9
-python-dotenv~=1.2.2
+Flask
+Flask-WTF
+argon2-cffi
+python-dotenv
+pytest
