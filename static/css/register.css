@@ -99,3 +99,27 @@
 .password-match.match {
     color: #16803c;
 }
+
+#registration-error {
+    margin-top: 0;
+    margin-bottom: 0;
+    color: #c0392b;
+    font-size: 14px;
+}
+
+#registration-error:empty {
+    display: none;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+

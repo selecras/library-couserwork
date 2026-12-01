@@ -10,6 +10,7 @@ const allowedRequirement = document.getElementById("req-allowed");
 const registerButton = document.getElementById("register-button");
 const passwordMatchText = document.getElementById("password-match");
 const registrationForm = document.querySelector(".registration-card form")
+const registrationError = document.getElementById("registration-error");
 
 const regex = /^[a-zA-Z0-9_.\-!@#$%^&*()+=\[\];:,<>]+$/;
 
@@ -78,6 +79,8 @@ passwordRepeatInput.addEventListener("input", passwordMatch);
 registrationForm.addEventListener("submit", async function (event) {
     event.preventDefault();
     const formData = new FormData(registrationForm);
+    registrationError.textContent = "";
+
 
     try {
         const response = await fetch(registrationForm.action, {
@@ -88,12 +91,10 @@ registrationForm.addEventListener("submit", async function (event) {
         if (response.ok) {
             window.location.href = data.redirect;
         } else {
-            console.log(data.message);
+            registrationError.textContent = data.message;
         }
-
-        console.log("HTTP-статус:", response.status);
     } catch (error) {
-        console.error("Ошибка соединения:", error)
+        registrationError.textContent = "Не удалось связаться с сервером. Попробуйте позже.";
     }
 });
 

@@ -202,7 +202,6 @@ def registration():
         password_repeat = request.form.get("password_repeat", "")
         user_id, error = register(username, password, password_repeat)
         if user_id is not None:
-            flash("Пользователь успешно создан", 'success')
             return jsonify({
                 "success": True,
                 "redirect": url_for("login")
@@ -222,7 +221,6 @@ def registration():
         else:
             error_message = "Внутренняя ошибка. Пожалуйста, попробуйте позже"
             code = 500
-        flash(error_message, "error")
         return jsonify({
             "success": False,
             "message": error_message
