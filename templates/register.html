@@ -17,7 +17,7 @@
             <label for="password">Придумайте пароль:</label>
             <input type="password" id="password" name="password" required>
 
-            <ul class="password-requriements">
+            <ul class="password-requirements">
                 <li id="req-length">От 8 до 64 символов</li>
                 <li id="req-upper">Есть заглавная буква</li>
                 <li id="req-lower">Есть строчная буква</li>
@@ -29,7 +29,13 @@
             <label for="password_repeat">Повторите пароль:</label>
             <input type="password" id="password_repeat" name="password_repeat" required>
 
-            <button type="submit">Создать аккаунт</button>
+            <p id="password-match" class="password-match"></p>
+
+            <button type="submit" id="register-button" disabled>Создать аккаунт</button>
         </form>
     </div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/register.js') }}" defer></script>
 {% endblock %}

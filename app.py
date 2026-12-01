@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, session, url_for, redirect, abort, g, flash
+from flask import Flask, render_template, request, session, url_for, redirect, abort, g, flash, jsonify
 from functools import wraps
 from datetime import datetime, timezone
 import os
@@ -203,7 +203,10 @@ def registration():
         user_id, error = register(username, password, password_repeat)
         if user_id is not None:
             flash("Пользователь успешно создан", 'success')
-            return redirect(url_for("login"))
+            return jsonify({
+                "success": True,
+                "redirect": url_for("login")
+            }), 201
         elif error is RegisterError.PASSWORDS_NOT_MATCH:
             error_message = "Введённые пароли не совпадают"
             code = 422
@@ -220,10 +223,10 @@ def registration():
             error_message = "Внутренняя ошибка. Пожалуйста, попробуйте позже"
             code = 500
         flash(error_message, "error")
-        return render_template(
-            "register.html",
-            username=username
-        ), code
+        return jsonify({
+            "success": False,
+            "message": error_message
+        }), code
 
     return render_template("register.html")
 

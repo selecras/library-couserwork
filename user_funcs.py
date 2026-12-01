@@ -119,6 +119,7 @@ def register(
     try:
         with sq.connect(path, autocommit=True, timeout=10) as conn:
             conn.execute("PRAGMA foreign_keys = ON;")
+            conn.execute("BEGIN IMMEDIATE")
 
             try:
                 user_id = conn.execute("""

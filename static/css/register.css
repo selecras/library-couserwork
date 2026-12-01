@@ -57,3 +57,45 @@
     outline: 3px solid #a5bfff;
     outline-offset: 3px;
 }
+
+.password-requirements {
+    list-style: none;
+    padding: 0;
+    margin: 4px 0 12px;
+}
+
+.password-requirements li {
+    color: #777;
+    margin-bottom: 6px;
+    transition: color 0.2s;
+}
+
+.password-requirements li::before {
+    content: "○";
+    margin-right: 8px;
+}
+
+.password-requirements li.valid {
+    color: #16803c;
+}
+
+.password-requirements li.valid::before {
+    content: "✔";
+}
+
+.registration-card button:disabled {
+    background-color: #a0a0a0;
+    cursor: not-allowed;
+}
+
+.password-match {
+    color: #777;
+}
+
+.password-match {
+    color: #9C1A1C;
+}
+
+.password-match.match {
+    color: #16803c;
+}
