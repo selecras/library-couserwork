@@ -88,7 +88,7 @@ def get_books(
     return data
 
 
-def get_catalog_books(path: str=PATH) -> list[sq.Row] | None:
+def get_catalog_books(path: str = PATH) -> list[sq.Row] | None:
     try:
         with closing(sq.connect(path)) as conn:
             conn.row_factory = sq.Row
@@ -115,6 +115,7 @@ def get_catalog_books(path: str=PATH) -> list[sq.Row] | None:
     except sq.Error as e:
         print(f"[ERROR] {e}")
         return None
+
 
 if __name__ == "__main__":
     pass

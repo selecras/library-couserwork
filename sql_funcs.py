@@ -178,15 +178,15 @@ def insert_any_sql(
 
 def select_records(
     param_names: tuple, params: tuple, table: str, fetch: str = "one", path: str = PATH
-) -> sq.Row | tuple[sq.Row] | None:
+) -> tuple[sq.Row | tuple[sq.Row] | None, None | Exception]:
     if not (temp := validate_sql_columns(param_names, params, table, "select")):
-        return None
+        return None, PermissionError("Not enough rights to select chosen parameters")
 
     table = temp[0]
     param_names = temp[1]
 
     if fetch not in ("one", "all"):
-        return None
+        return None, ValueError("Unexpected argument in fetch")
 
     try:
         with closing(sq.connect(path, timeout=5)) as conn:
@@ -199,10 +199,10 @@ def select_records(
                     result = conn.execute(sql, parameters).fetchone()
                 else:
                     result = tuple(conn.execute(sql, parameters).fetchall())
-        return result if result else None
+        return result, None
     except (sq.OperationalError, sq.InterfaceError, sq.DatabaseError) as e:
         print(f"[ERROR] {e}")
-        return None
+        return None, e
 
 
 if __name__ == "__main__":

@@ -36,11 +36,12 @@ def test_double_isbn(test_db):
             "publication_year": 2000,
             "path": test_db}
 
-    insert_book(**book1)
-    result = insert_book(**book2)
+    result = insert_book(**book1)
+    result_repeat = insert_book(**book2)
 
     with closing(sq.connect(test_db)) as conn:
         books = conn.execute("SELECT * FROM books").fetchall()
 
-    assert result is False
+    assert result is not None
+    assert result_repeat is None
     assert len(books) == 1

@@ -1,7 +1,12 @@
 import sqlite3 as sq
 from contextlib import closing
+from enum import Enum, auto
 from datetime import datetime, timezone
 from sql_funcs import PATH
+
+
+class FindDBError(Enum):
+    USER_DOES_NOT_EXIST = auto()
 
 
 def validate_date(date: str) -> datetime | None:
@@ -101,11 +106,14 @@ def return_book(loan_id: int, returned_to: int, path: str = PATH) -> bool:
             conn.execute("PRAGMA foreign_keys = ON;")
             conn.execute("BEGIN IMMEDIATE")
 
-            librarian = conn.execute("""
+            librarian = conn.execute(
+                """
             SELECT 1 FROM users 
             WHERE user_id = ? 
                 AND role = 'librarian'
-                AND deleted_at IS NULL""", (returned_to,)).fetchone()
+                AND deleted_at IS NULL""",
+                (returned_to,),
+            ).fetchone()
 
             if not librarian:
                 conn.execute("ROLLBACK")
@@ -138,12 +146,13 @@ def return_book(loan_id: int, returned_to: int, path: str = PATH) -> bool:
             conn.close()
 
 
-def get_user_loans(user_id, path: str = PATH) -> dict | None:
+def get_user_loans(user_id, path: str = PATH) -> tuple[dict | None, None | sq.Error]:
     try:
         with closing(sq.connect(path)) as conn:
             conn.row_factory = sq.Row
             conn.execute("PRAGMA foreign_keys = ON;")
-            data = conn.execute("""
+            data = conn.execute(
+                """
             SELECT loan_id, name, author, loaned_at, due_at, returned_at
             FROM loans AS l
             JOIN book_copies AS bc
@@ -152,19 +161,34 @@ def get_user_loans(user_id, path: str = PATH) -> dict | None:
                 ON bc.book_id = b.book_id
             WHERE l.reader_id = ?
             ORDER BY l.due_at
-            """, (user_id,)
+            """,
+                (user_id,),
             ).fetchall()
     except sq.Error as e:
         print(f"[ERROR] {e}")
-        return None
+        return None, sq.Error()
 
     loaned = [dict(i) for i in data if i["returned_at"] is None]
     returned = [dict(i) for i in data if i["returned_at"] is not None]
 
-    return {
-        "loaned": loaned,
-        "returned": returned
-            }
+    return {"loaned": loaned, "returned": returned}, None
+
+
+def get_users(path: str = PATH) -> tuple[int | None, None | sq.Error]:
+    try:
+        with closing(sq.connect(path)) as conn:
+            conn.row_factory = sq.Row
+            conn.execute("PRAGMA foreign_keys = ON;")
+            data = conn.execute("""
+            SELECT user_id, username
+            FROM users
+            """).fetchall()
+    except sq.Error as e:
+        print(f"[ERROR] {e}")
+        return None, sq.Error()
+
+    if data is None:
+        return
 
 
 if __name__ == "__main__":

@@ -74,5 +74,29 @@
                 <button type="submit">Добавить экземпляр</button>
             </form>
         </div>
+
+        <div class="librarian-card">
+            <form method="GET" action="{{ url_for('librarian_panel') }}">
+                <div class="id_username_choice">
+                    <label>
+                        <input type="radio" name="id_or_username" value="id" checked>
+                        Поиск по ID
+                    </label>
+                    <label>
+                        <input type="radio" name="id_or_username" value="username">
+                        Поиск по юзернейму
+                    </label>
+                </div>
+                <label id="id_username_label" for="reader_search">
+                    Введите ID:
+                </label>
+                <input type="text" id="reader_search" name="reader_search">
+                <button type="submit">Найти</button>
+            </form>
+        </div>
     </div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/librarian.js') }}" defer></script>
 {% endblock %}

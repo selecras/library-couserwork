@@ -10,11 +10,12 @@ from user_funcs import register
 def test_users_books(tst_users, tst_books, test_db):
     init_db(test_db)
     for username, password, role in tst_users:
-        result = register(username=username,
+        user_id, error = register(username=username,
                           password=password,
-                          role=role,
+                          password_repeat=password,
                           path=test_db)
-        assert result is True
+        assert user_id is not None
+        assert error is None
 
 
     for isbn, name, description, author, year, publication_year in tst_books:
@@ -25,12 +26,12 @@ def test_users_books(tst_users, tst_books, test_db):
                              year=year,
                              publication_year=publication_year,
                              path=test_db)
-        assert result is True
+        assert result is not None
 
     for book_id, book in enumerate(tst_books, 1):
         for _ in range(2):
             result = insert_phys_book(book_id=book_id, path=test_db)
-            assert result is True
+            assert result is not None
 
     with closing(sq.connect(test_db)) as conn:
         count_users = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]

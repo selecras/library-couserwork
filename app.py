@@ -1,18 +1,41 @@
-from flask import Flask, render_template, request, session, url_for, redirect, abort, g, flash, jsonify
+from flask import (
+    Flask,
+    render_template,
+    request,
+    session,
+    url_for,
+    redirect,
+    abort,
+    g,
+    flash,
+    jsonify,
+)
 from functools import wraps
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 import os
 from flask_wtf.csrf import CSRFProtect
 from dotenv import load_dotenv
 
 from book_funcs import get_books, insert_book, insert_phys_book, get_catalog_books
-from user_funcs import login as authenticate_user, get_current_user, register, RegisterError, LoginError, DeletionError
+from user_funcs import (
+    login as authenticate_user,
+    get_current_user,
+    register,
+    RegisterError,
+    LoginError,
+    DeletionError,
+)
 from loan_funcs import get_user_loans, validate_date, issue_book, return_book
 
 load_dotenv()
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.environ["FLASK_SECRET_KEY"]
+app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(hours=24)
+app.config["SESSION_REFRESH_EACH_REQUEST"] = True
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+
 
 csrf = CSRFProtect(app)
 
@@ -26,7 +49,8 @@ def login_required(func):
     @wraps(func)
     def wrapper(*args, **kwargs):
         if g.user is None:
-            abort(401)  # Пользователь не прошел аутентификацию
+            flash("Для продолжения необходимо войти в аккаунт", "error")
+            return redirect(url_for("login"))
         return func(*args, **kwargs)
 
     return wrapper
@@ -37,7 +61,8 @@ def librarian_required(func):
     @login_required
     def wrapper(*args, **kwargs):
         if g.user["role"] != "librarian":
-            abort(403)
+            flash("У вас недостаточно прав для доступа к этой странице", "error")
+            return redirect(url_for("index"))
         return func(*args, **kwargs)
 
     return wrapper
@@ -63,6 +88,7 @@ def login():
             user_id, error = authenticate_user(username, password)
             if user_id is not None:
                 session.clear()
+                session.permanent = True
                 session["user_id"] = user_id
                 return redirect(url_for("profile"))
             elif error == LoginError.WRONG_LOGIN_OR_PASSWORD:
@@ -85,7 +111,10 @@ def logout():
 @login_required
 def profile():
     if g.user["role"] == "reader":
-        loaned_books = get_user_loans(g.user["user_id"]) or {"loaned": [], "returned": []}
+        loaned_books = get_user_loans(g.user["user_id"]) or {
+            "loaned": [],
+            "returned": [],
+        }
         now = datetime.now(timezone.utc).replace(microsecond=0, tzinfo=None)
         for book in loaned_books.get("loaned", {}):
             due_at = validate_date(book["due_at"])
@@ -93,11 +122,7 @@ def profile():
                 book["is_overdue"] = due_at < now
     else:
         loaned_books = {}
-    return render_template(
-        "profile.html",
-        user=g.user,
-        loaned_books=loaned_books
-    )
+    return render_template("profile.html", user=g.user, loaned_books=loaned_books)
 
 
 @app.route("/librarian")
@@ -110,7 +135,11 @@ def librarian_panel():
 @librarian_required
 def issue_book_route():
     try:
-        book_id = int(request.form.get("book_id", ))
+        book_id = int(
+            request.form.get(
+                "book_id",
+            )
+        )
         reader_id = int(request.form.get("reader_id"))
         due_at = datetime.fromisoformat(request.form.get("due_at", ""))
         due_at = due_at.strftime("%Y-%m-%d %H:%M:%S")
@@ -167,7 +196,9 @@ def add_book_route():
         flash("Некорректные данные формы", "error")
         return redirect(url_for("librarian_panel"))
 
-    if (book_id := insert_book(isbn, name, description, author, year, publication_year)) is not None:
+    if (
+        book_id := insert_book(isbn, name, description, author, year, publication_year)
+    ) is not None:
         flash(f"Книга успешно добавлена в каталог (ID = {book_id})", "success")
         return redirect(url_for("librarian_panel"))
 
@@ -187,7 +218,7 @@ def add_physical_copy_route():
         return redirect(url_for("librarian_panel"))
 
     if (phys_id := insert_phys_book(book_id)) is not None:
-        flash(f"Успешно добавлен экзмепляр книги (ID = {phys_id})", category='success')
+        flash(f"Успешно добавлен экзмепляр книги (ID = {phys_id})", category="success")
         return redirect(url_for("librarian_panel"))
 
     flash("Ошибка добавления экземпляра", category="error")
@@ -202,10 +233,8 @@ def registration():
         password_repeat = request.form.get("password_repeat", "")
         user_id, error = register(username, password, password_repeat)
         if user_id is not None:
-            return jsonify({
-                "success": True,
-                "redirect": url_for("login")
-            }), 201
+            flash("Вы успешно зарегистрировались", "success")
+            return jsonify({"success": True, "redirect": url_for("login")}), 201
         elif error is RegisterError.PASSWORDS_NOT_MATCH:
             error_message = "Введённые пароли не совпадают"
             code = 422
@@ -221,11 +250,6 @@ def registration():
         else:
             error_message = "Внутренняя ошибка. Пожалуйста, попробуйте позже"
             code = 500
-        return jsonify({
-            "success": False,
-            "message": error_message
-        }), code
+        return jsonify({"success": False, "message": error_message}), code
 
     return render_template("register.html")
-
-

@@ -64,3 +64,41 @@
         grid-template-columns: 1fr;
     }
 }
+
+.id_username_choice {
+    display: inline-flex;
+    justify-content: space-between;
+}
+
+.id_username_choice input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.id_username_choice {
+    display: inline-flex;
+    gap: 8px;
+}
+
+.id_username_choice label {
+    padding: 10px 40px;
+    border: 2px solid #ccc;
+    border-radius: 8px;
+    background-color: #f9f9f9;
+    color: #333;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.id_username_choice label:hover {
+    background-color: #eee;
+}
+
+.id_username_choice label:has(input:checked) {
+    background-color: #007bff;
+    border-color: #007bff;
+    color: white;
+}
+

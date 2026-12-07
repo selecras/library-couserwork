@@ -19,6 +19,7 @@ class RegisterError(Enum):
 class LoginError(Enum):
     WRONG_LOGIN_OR_PASSWORD = auto()
 
+
 class DeletionError(Enum):
     ACTIVE_LOANS = auto()
     DATABASE_ERROR = auto()
@@ -122,9 +123,12 @@ def register(
             conn.execute("BEGIN IMMEDIATE")
 
             try:
-                user_id = conn.execute("""
+                user_id = conn.execute(
+                    """
                 INSERT INTO users
-                (username, password_hash, role) VALUES (?, ?, ?)""", (username, password_hash, "reader")).lastrowid
+                (username, password_hash, role) VALUES (?, ?, ?)""",
+                    (username, password_hash, "reader"),
+                ).lastrowid
             except sq.IntegrityError:
                 if conn.in_transaction:
                     conn.execute("ROLLBACK")
@@ -144,12 +148,17 @@ def register(
     return user_id, None
 
 
-def login(username: str, password: str, path: str = PATH) -> tuple[int | None, LoginError | None]:
+def login(
+    username: str, password: str, path: str = PATH
+) -> tuple[int | None, LoginError | Exception | None]:
 
     username = username.strip().lower()
-    user = select_records(
+    user, error = select_records(
         param_names=("username",), params=(username,), table="users", path=path
     )
+
+    if error is not None:
+        return None, error
 
     if not user or user["deleted_at"] is not None:
         return None, LoginError.WRONG_LOGIN_OR_PASSWORD
@@ -211,8 +220,8 @@ def get_current_user(session) -> dict | None:
     if user_id is None:
         return None
 
-    user = select_records(("user_id",), (user_id,), "users")
-    if user is None or user["deleted_at"] is not None:
+    user, error = select_records(("user_id",), (user_id,), "users")
+    if user is None or user["deleted_at"] is not None or error is not None:
         return None
 
     return {
